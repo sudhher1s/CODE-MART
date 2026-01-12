@@ -1,0 +1,157 @@
+<section class="seller-shell">
+  <div class="seller-card">
+    <div class="header">
+      <div>
+        <h1>Seller Studio</h1>
+        <p class="subtitle" *ngIf="auth.user()?.sellType">Selling: <b>{{ auth.user()?.sellType }}</b></p>
+      </div>
+      <a routerLink="/products" *ngIf="auth.user()?.role !== 'seller'">← Back</a>
+    </div>
+
+    <div *ngIf="!auth.user()" class="alert">
+      Please <a routerLink="/login">login</a> as a seller.
+    </div>
+
+    <div *ngIf="auth.user() && !isSeller" class="alert">
+      Your role is <b>{{ auth.user()?.role }}</b>. Create a seller account to upload.
+    </div>
+
+    <div *ngIf="message()" class="msg">{{ message() }}</div>
+
+    <div class="panel" *ngIf="auth.user() && isSeller">
+      <div class="tabs">
+        <button class="tab" [class.active]="tab() === 'overview'" (click)="openTab('overview')">Overview</button>
+        <button class="tab" [class.active]="tab() === 'sell'" (click)="openTab('sell')">Sell</button>
+        <button class="tab" [class.active]="tab() === 'items'" (click)="openTab('items')">My Items</button>
+      </div>
+
+      <!-- Overview -->
+      <div *ngIf="tab() === 'overview'" class="dash">
+        <div class="kpi">
+          <div class="k">Quick actions</div>
+          <div class="v">Publish your next item or review existing listings.</div>
+          <div class="actions">
+            <button class="primary" (click)="openTab('sell')">Sell an Item</button>
+            <button class="ghost" (click)="openTab('items')">View My Items</button>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="k">Tips</div>
+          <div class="v">Use clear titles, add category, keep stock updated.</div>
+          <div class="mini-note">Uploads are stored under <b>/uploads</b> and listed per product.</div>
+        </div>
+      </div>
+
+      <!-- Sell -->
+      <div *ngIf="tab() === 'sell'" class="sell">
+        <h2>Ready to Sell</h2>
+        <p class="hint">Fill the details, upload your file, then publish.</p>
+
+        <div *ngIf="message()" class="msg sell-msg">{{ message() }}</div>
+
+        <div class="form-grid">
+          <label>
+            Product ID
+            <input
+              type="number"
+              [(ngModel)]="productId"
+              name="productId"
+              min="1"
+              placeholder="e.g. 101"
+              (change)="productId && loadAssets(productId)"
+            />
+          </label>
+
+          <label>
+            Title
+            <input [(ngModel)]="title" name="title" placeholder="e.g. Angular Project with Admin Panel" />
+          </label>
+
+          <label>
+            Category
+            <select [(ngModel)]="category" name="category">
+              <option value="">Select category</option>
+              <option value="Projects">Projects</option>
+              <option value="Source Code">Source Code</option>
+              <option value="Books/Notes">Books / Notes</option>
+              <option value="UI Templates">UI Templates</option>
+              <option value="Course Material">Course Material</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+
+          <label>
+            Price (₹)
+            <input type="number" [(ngModel)]="price" name="price" min="0" placeholder="e.g. 499" />
+          </label>
+
+          <label>
+            Stock
+            <input type="number" [(ngModel)]="stock" name="stock" min="0" placeholder="e.g. 10" />
+          </label>
+
+          <label class="full">
+            Description (optional)
+            <textarea
+              [(ngModel)]="description"
+              name="description"
+              rows="3"
+              placeholder="What will the buyer get? What tech stack?"
+            ></textarea>
+          </label>
+
+          <label class="full">
+            Upload File
+            <input type="file" (change)="onFileChange($event)" />
+          </label>
+        </div>
+
+        <button class="primary" (click)="readyToSell()" [disabled]="loading()">
+          {{ loading() ? 'Publishing...' : 'Ready to Sell' }}
+        </button>
+
+        <div class="assets" *ngIf="assets().length > 0">
+          <h3>Uploaded Files</h3>
+          <a *ngFor="let a of assets()" [href]="a.url" target="_blank">{{ a.originalName }}</a>
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div *ngIf="tab() === 'items'" class="items">
+        <div class="items-head">
+          <h2>My Items</h2>
+          <button class="ghost" (click)="loadMyProducts()">Refresh</button>
+        </div>
+
+        <div *ngIf="myProducts().length === 0" class="empty">
+          No items yet. Click <b>Sell</b> to publish your first product.
+        </div>
+
+        <div class="items-grid" *ngIf="myProducts().length > 0">
+          <article class="item" *ngFor="let p of myProducts()">
+            <div class="item-top">
+              <div class="name">{{ p.name }}</div>
+              <div class="tag" *ngIf="p.category">{{ p.category }}</div>
+            </div>
+            <div class="meta">
+              <span>Product #{{ p.id }}</span>
+              <span>₹ {{ p.price }}</span>
+              <span>Stock: {{ p.stock }}</span>
+            </div>
+            <div class="desc" *ngIf="p.description">{{ p.description }}</div>
+
+            <div class="item-actions">
+              <button class="primary" (click)="useProduct(p)">Edit / Upload new file</button>
+              <button class="ghost" (click)="loadAssets(p.id)">View uploads</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="assets" *ngIf="assets().length > 0">
+          <h3>Uploads</h3>
+          <a *ngFor="let a of assets()" [href]="a.url" target="_blank">{{ a.originalName }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

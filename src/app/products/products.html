@@ -1,0 +1,55 @@
+<section class="hero-section">
+  <h1>CodeMarket - Digital Products</h1>
+  <p>{{ products().length }} Products | {{ getCartCount() }} in Cart</p>
+</section>
+
+<div class="products-grid">
+  <!-- STRUCTURAL DIRECTIVES -->
+  <article *ngFor="let product of products(); trackBy: trackById; let i = index"
+           class="product-card"
+           [attr.data-index]="i"
+           [attr.data-product-id]="product.id"
+           [ngClass]="{
+             'sold-out': product.stock === 0,
+             'low-stock': product.stock > 0 && product.stock < 3,
+             'in-cart': product.inCart
+           }">
+    
+    <!-- *ngIf: Stock warnings -->
+    <div *ngIf="product.stock === 0" class="stock-badge sold-out">❌ SOLD OUT</div>
+    <div *ngIf="product.stock > 0 && product.stock < 3" class="stock-badge low-stock">⚠️ LOW STOCK: {{ product.stock }} left</div>
+    
+    <!-- *ngSwitch: Status badges -->
+    <div [ngSwitch]="product.stock" class="status-badge">
+      <span *ngSwitchCase="0">Out of Stock</span>
+      <span *ngSwitchCase="1">Last Item!</span>
+      <span *ngSwitchDefault>In Stock</span>
+    </div>
+    
+    <div class="cover" [attr.data-in-cart]="product.inCart"></div>
+    
+    <div class="product-body">
+      <h3>{{ product.name }}</h3>
+      <div *ngIf="product.category" class="category">{{ product.category }}</div>
+      <div *ngIf="product.description" class="desc">{{ product.description }}</div>
+      <div class="price">₹ {{ product.price }}</div>
+      
+      <!-- ATTRIBUTE DIRECTIVES -->
+      <button (click)="toggleCart(product.id)"
+              [disabled]="product.stock === 0"
+              [ngClass]="{
+                'btn-add': !product.inCart && product.stock > 0,
+                'btn-cart': product.inCart,
+                'btn-sold': product.stock === 0
+              }"
+              [ngStyle]="{
+                'background': product.stock === 0 ? '#6c757d' : (product.inCart ? '#28a745' : '#667eea'),
+                'opacity': product.stock === 0 ? '0.6' : '1',
+                'transform': product.inCart ? 'scale(1.02)' : 'scale(1)'
+              }">
+        <span *ngIf="product.inCart; else addText">✓ In Cart</span>
+        <ng-template #addText>Add to Cart</ng-template>
+      </button>
+    </div>
+  </article>
+</div>

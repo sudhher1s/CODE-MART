@@ -12,6 +12,41 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Running the full app (API + Angular)
+
+1) Configure the backend environment variables in `server/.env`:
+
+- `MONGODB_URI` (example provided in `server/.env.example`)
+- `JWT_SECRET`
+
+2) Install dependencies:
+
+```bash
+npm install
+npm run server:install
+```
+
+3) Start the backend API (port 3000):
+
+```bash
+npm run server:dev
+```
+
+Optional: seed demo products:
+
+```bash
+npm run server:seed
+```
+
+4) Start Angular with the API proxy (port 4200):
+
+```bash
+npm start
+```
+
+The Angular dev server proxies `/api/*` requests to `http://localhost:3000` via `proxy.conf.json`.
+
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

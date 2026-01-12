@@ -1,0 +1,36 @@
+<section class="cart-shell">
+  <div class="cart-card">
+    <div class="header">
+      <h1>Your Cart</h1>
+      <a routerLink="/products">← Back to products</a>
+    </div>
+
+    <div *ngIf="!auth.isLoggedIn" class="alert">
+      Please <a routerLink="/login">login</a> to use the saved cart.
+    </div>
+
+    <div *ngIf="loading()" class="muted">Loading...</div>
+
+    <div *ngIf="!loading() && cart.items().length === 0" class="muted">
+      Cart is empty.
+    </div>
+
+    <div *ngIf="!loading() && cart.items().length > 0" class="items">
+      <div class="row" *ngFor="let item of cart.items()">
+        <div class="info">
+          <div class="name">{{ productById(item.productId)?.name || ('Product #' + item.productId) }}</div>
+          <div class="meta">Qty: {{ item.qty || 1 }}</div>
+        </div>
+        <div class="price">
+          ₹ {{ productById(item.productId)?.price || 0 }}
+        </div>
+        <button (click)="remove(item.productId)">Remove</button>
+      </div>
+
+      <div class="total">
+        <span>Total</span>
+        <span>₹ {{ total() }}</span>
+      </div>
+    </div>
+  </div>
+</section>
